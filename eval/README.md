@@ -86,6 +86,35 @@ The out-of-scope false-match rate fell from 32.5% (test v1) to 2.5% (test v2). T
 
 Limitation: v2 contains no descriptive queries, so Pass 4 never fired on it. v2 shows that short queries no longer produce confident wrong answers; it does not measure Pass 4 on descriptions. The next test set should include them. The word gate of 4 also rests on only 6 descriptive dev queries (5 would already block a correct one).
 
+### Regression gate (CI)
+
+Every push and pull request runs `python -m eval.gate` in the `eval` job of `.github/workflows/ci.yml`. It runs group resolution on **dev + test v1** with the real embedding model and compares the result with the committed baseline, `eval/baseline.json`. The Docker image is only built when this job passes.
+
+The build fails when, on either set:
+
+| Rule | Why |
+|---|---|
+| the out-of-scope false-match rate rises at all | a wrong group is the costly error, so no new false match is tolerated |
+| the in-scope wrong-group rate rises at all | same reason |
+| accuracy falls by more than 2 points | a few new misses are tolerated; a miss only says "I don't know" |
+| the dataset or the embedding model differs from the baseline | the numbers would not be comparable |
+
+On failure the gate lists every query whose result changed (`regressed`, `changed`, `improved`), and CI uploads the full run as the `group-eval-results` artifact.
+
+**Why only this eval.** It calls no LLM, so it is free, needs no API key in CI, and gives the same result on every run. The LLM evals (summary faithfulness, technique mapping) cost money and vary between runs, so a gate on them would fail on noise.
+
+**Why test v2 is not gated.** A failing gate shows which queries failed, and fixing them would tune the code against v2. It stays sealed, run by hand only, so it can still give an honest held-out number.
+
+**Updating the baseline.** Only when a change is intended (new rules, a bigger dataset, a new embedding model):
+
+```bash
+python -m eval.gate --update-baseline
+```
+
+Commit `eval/baseline.json` on its own, with the reason in the message. Anyone can overwrite the baseline to make a red build green, so a baseline change should go through a pull request where its diff (which queries changed outcome) is reviewed.
+
+Pass 4 depends on the embedding values, which can shift slightly between library versions or platforms. If the gate fails on Pass 4 queries only, with no code change, compare the package versions it prints with the ones in the baseline before touching the code.
+
 ### Known failures not fixed by these changes
 
 - `Akira Kurosawa films` resolves to the ransomware group **Akira** via Pass 2. Passes 1–3 match strings, not meaning, so any query containing a group name is accepted. No threshold can fix this.

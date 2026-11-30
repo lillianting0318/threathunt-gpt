@@ -74,8 +74,13 @@ def classify_ids(mentioned, prompt_ids, group_ids, valid_ids):
 
 
 def is_error_text(summary):
-    """_call_llm() returns a '⚠ ...' message instead of raising."""
-    return (summary or "").lstrip().startswith("⚠")
+    """True when the summary is a failed generation.
+
+    The answer agent now returns hunt_summary=None when the LLM call fails.
+    Summary files written before that change stored a '⚠ ...' message in its
+    place, so both forms count as errors.
+    """
+    return summary is None or summary.lstrip().startswith("⚠")
 
 
 # ── steps ──────────────────────────────────────────────────────────────

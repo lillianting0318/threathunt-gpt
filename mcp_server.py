@@ -14,7 +14,8 @@ IMPORTANT (stdio transport):
 
 import sys
 from fastmcp import FastMCP
-from rag_engine import RAGEngine, ICS_TECHNIQUES
+from rag_engine import RAGEngine
+import service
 
 
 def log(msg: str) -> None:
@@ -37,12 +38,11 @@ def lookup_technique(technique_id: str) -> dict:
     Returns the technique name, domain, and description.
     Use this when the user mentions a specific technique ID.
     """
-    tid = technique_id.strip().upper()
-    # Only report found=True if the ID really exists (enrich_ttps always
-    # returns a placeholder, so check the lookups directly first).
-    if tid not in engine.mitre_lookup and tid not in ICS_TECHNIQUES:
+    technique = service.lookup_technique(engine, technique_id)
+    if technique is None:
+        tid = service.normalize_technique_id(technique_id)
         return {"found": False, "error": f"Technique {tid} not found in ATT&CK data"}
-    return {"found": True, **engine.enrich_ttps([tid])[0]}
+    return {"found": True, **technique}
 
 
 @mcp.tool
@@ -54,11 +54,12 @@ def resolve_apt_group(name: str) -> dict:
     fallback (with a distance threshold). Use this when the user asks about a
     threat actor.
     """
-    group = engine.find_group(name)  # returns the canonical group name (str) or None
+    group, match_method = service.resolve_group(engine, name)
     if group is None:
         return {"found": False, "query": name,
                 "error": f"No ATT&CK group confidently matched '{name}'"}
-    return {"found": True, "query": name, **engine.full_lookup(group)}
+    return {"found": True, "query": name, "match_method": match_method,
+            **engine.full_lookup(group)}
 
 
 @mcp.tool

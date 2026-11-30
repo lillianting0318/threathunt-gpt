@@ -17,6 +17,7 @@
 - [Evaluation](#evaluation)
 - [Architecture](#architecture)
 - [Quick Start](#quick-start)
+- [REST API](#rest-api)
 - [Groq API Key Setup](#groq-api-key-setup)
 - [How to Use](#how-to-use)
 - [Log Triage Agent](#log-triage-agent)
@@ -191,6 +192,29 @@ streamlit run app.py
 ```
 
 Open `http://localhost:8501` in your browser.
+
+---
+
+## REST API
+
+The same lookups are served over HTTP by `api.py` (FastAPI). The Streamlit UI, the MCP server and the API all call one shared service layer (`service.py`), so a query resolves the same way through every interface.
+
+```bash
+uvicorn api:app --reload
+```
+
+Interactive docs: `http://127.0.0.1:8000/docs`
+
+| Method | Path | Returns |
+|---|---|---|
+| `GET` | `/health` | `{"status": "ok"}` |
+| `GET` | `/groups/resolve?name=Fancy%20Bear` | canonical group + how it matched (`exact`, `alias`, `normalized`, `word_boundary`, `substring`, `semantic`); 404 if no group matches confidently |
+| `GET` | `/techniques/{id}` | technique name, domain, description; 404 if unknown, 422 if the ID is malformed |
+| `POST` | `/hunt` with `{"group": "APT28"}` | the full pipeline result: CTI summary, enriched TTPs, hunt summary, detection rules; 404 if the group is unknown |
+
+The RAG engine (FAISS index, embedding model, MITRE data) is loaded once at startup in the FastAPI lifespan handler, not per request.
+
+If the LLM call for the hunt summary fails (no API key, Groq error or timeout, empty output), `/hunt` still returns `200` with every part that does not depend on the LLM, sets `hunt_summary` to `null`, and puts the reason in `summary_error`.
 
 ---
 

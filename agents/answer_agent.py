@@ -10,6 +10,7 @@ Set your Groq API key in your shell environment:
 apply free key: https://console.groq.com
 """
 
+import logging
 import os
 import re
 from typing import Dict, Any, List
@@ -20,6 +21,9 @@ try:
     load_dotenv()
 except ImportError:
     pass
+
+logger = logging.getLogger(__name__)
+
 # ── LLM model (override with TH_LLM_MODEL in .env) ────
 LLM_MODEL = os.environ.get("TH_LLM_MODEL", "openai/gpt-oss-120b")
 
@@ -43,21 +47,25 @@ def _get_groq_client():
 # ---------------------------------------------------------------------------
 # Call Groq LLM
 # ---------------------------------------------------------------------------
+class LLMError(RuntimeError):
+    """The hunt summary could not be generated: no API key, the groq package is
+    missing, the API call failed, or the model returned no text.
+
+    Raised instead of returning an error message as the summary, so callers
+    (the API, the UI, the evals) can tell a failed summary from a real one.
+    """
+
+
 def _call_llm(prompt: str) -> str:
     client = _get_groq_client()
 
     if client is None:
-        api_key = os.environ.get("GROQ_API_KEY", "")
-        if not api_key:
-            return (
-                "⚠ Groq API key 未設定。\n\n"
-                "請執行：\n"
-                "  export GROQ_API_KEY='gsk_你的金鑰'\n\n"
-                "或在專案根目錄建立 .env 檔：\n"
-                "  GROQ_API_KEY=gsk_你的金鑰\n\n"
-                "申請免費 key：https://console.groq.com"
+        if not os.environ.get("GROQ_API_KEY", ""):
+            raise LLMError(
+                "GROQ_API_KEY is not set. Export it or add GROQ_API_KEY=gsk_... "
+                "to .env in the project root (free key: https://console.groq.com)."
             )
-        return "⚠ 請執行 pip install groq 安裝 Groq 套件"
+        raise LLMError("The groq package is not installed: pip install groq")
 
     try:
         response = client.chat.completions.create(
@@ -77,9 +85,15 @@ def _call_llm(prompt: str) -> str:
             max_tokens=2048,
             extra_body={"reasoning_effort": "low"},
         )
-        return (response.choices[0].message.content or "").strip()
     except Exception as e:
-        return f"⚠ Groq API 錯誤：{e}"
+        raise LLMError(f"Groq API error: {e}") from e
+
+    content = (response.choices[0].message.content or "").strip()
+    if not content:
+        # A reasoning model can spend the whole token budget on reasoning
+        # and return no visible text.
+        raise LLMError("Groq returned an empty summary")
+    return content
 
 
 # ---------------------------------------------------------------------------
@@ -253,11 +267,21 @@ def run_answer_agent(
     ttps: List[Dict],
     llm=None,
 ) -> Dict[str, Any]:
+    # The summary is the only step that calls the LLM. If it fails, the
+    # CTI, TTP and detection outputs are still valid, so return them with
+    # hunt_summary=None and the reason in summary_error instead of failing.
+    try:
+        hunt_summary, summary_error = _generate_summary(group, cti_summary, ttps), None
+    except LLMError as e:
+        logger.warning("Hunt summary failed for %s: %s", group, e)
+        hunt_summary, summary_error = None, str(e)
+
     return {
-        "status":       "ok",
-        "group":        group,
-        "hunt_summary": _generate_summary(group, cti_summary, ttps),
-        "yara_rule":    _generate_yara(group, ttps),
-        "kql_query":    _generate_kql(group, ttps),
-        "spl_query":    _generate_spl(group, ttps),
+        "status":        "ok",
+        "group":         group,
+        "hunt_summary":  hunt_summary,
+        "summary_error": summary_error,
+        "yara_rule":     _generate_yara(group, ttps),
+        "kql_query":     _generate_kql(group, ttps),
+        "spl_query":     _generate_spl(group, ttps),
     }

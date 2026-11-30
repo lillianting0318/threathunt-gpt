@@ -8,8 +8,10 @@ tested in isolation from the retrieval layer.
 The one external dependency here is the Groq LLM call inside
 run_answer_agent(). We never call the real API in tests — GROQ_API_KEY
 is guaranteed unset via monkeypatch, so _call_llm() takes its documented
-"no API key configured" branch and returns deterministically, offline.
+"no API key configured" branch and raises LLMError deterministically, offline.
 """
+import types
+
 import pytest
 
 from agents.cti_agent import run_cti_agent
@@ -20,7 +22,9 @@ from agents.answer_agent import (
     _generate_kql,
     _generate_spl,
     _call_llm,
+    LLMError,
 )
+import agents.answer_agent as answer_agent
 
 
 class FakeRAG:
@@ -96,10 +100,46 @@ def test_ttp_agent_group_found_but_no_ttps():
 # _call_llm — offline branch (no GROQ_API_KEY configured)
 # ---------------------------------------------------------------------------
 
-def test_call_llm_without_api_key_returns_setup_message(monkeypatch):
+def test_call_llm_without_api_key_raises_with_setup_message(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    result = _call_llm("any prompt")
-    assert "GROQ_API_KEY" in result
+    monkeypatch.setattr(answer_agent, "_groq_client", None)
+    with pytest.raises(LLMError, match="GROQ_API_KEY"):
+        _call_llm("any prompt")
+
+
+class _FakeGroq:
+    """Stands in for the Groq client: either raises or returns `content`."""
+
+    def __init__(self, content=None, error=None):
+        self._content, self._error = content, error
+        self.chat = types.SimpleNamespace(
+            completions=types.SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs):
+        if self._error:
+            raise self._error
+        msg = types.SimpleNamespace(content=self._content)
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)])
+
+
+def test_call_llm_wraps_api_errors(monkeypatch):
+    monkeypatch.setattr(answer_agent, "_get_groq_client",
+                        lambda: _FakeGroq(error=TimeoutError("timed out")))
+    with pytest.raises(LLMError, match="Groq API error: timed out"):
+        _call_llm("any prompt")
+
+
+def test_call_llm_treats_empty_content_as_failure(monkeypatch):
+    monkeypatch.setattr(answer_agent, "_get_groq_client",
+                        lambda: _FakeGroq(content="   "))
+    with pytest.raises(LLMError, match="empty"):
+        _call_llm("any prompt")
+
+
+def test_call_llm_returns_stripped_text(monkeypatch):
+    monkeypatch.setattr(answer_agent, "_get_groq_client",
+                        lambda: _FakeGroq(content="  APT1 hunt brief \n"))
+    assert _call_llm("any prompt") == "APT1 hunt brief"
 
 
 # ---------------------------------------------------------------------------
@@ -158,10 +198,22 @@ def test_generate_spl_includes_group_and_ttps():
 # ---------------------------------------------------------------------------
 
 def test_run_answer_agent_returns_all_expected_fields(monkeypatch):
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr(answer_agent, "_call_llm", lambda prompt: "APT1 hunt brief")
     result = run_answer_agent(group="APT1", cti_summary="summary text", ttps=SAMPLE_TTPS)
     assert result["status"] == "ok"
     assert result["group"] == "APT1"
-    for key in ("hunt_summary", "yara_rule", "kql_query", "spl_query"):
-        assert key in result
+    assert result["hunt_summary"] == "APT1 hunt brief"
+    assert result["summary_error"] is None
+    for key in ("yara_rule", "kql_query", "spl_query"):
+        assert isinstance(result[key], str) and len(result[key]) > 0
+
+
+def test_run_answer_agent_keeps_other_outputs_when_llm_fails(monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr(answer_agent, "_groq_client", None)
+    result = run_answer_agent(group="APT1", cti_summary="summary text", ttps=SAMPLE_TTPS)
+    assert result["status"] == "ok"
+    assert result["hunt_summary"] is None
+    assert "GROQ_API_KEY" in result["summary_error"]
+    for key in ("yara_rule", "kql_query", "spl_query"):
         assert isinstance(result[key], str) and len(result[key]) > 0

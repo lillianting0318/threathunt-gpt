@@ -33,6 +33,7 @@ def test_classify_ids_sorts_each_id_into_one_bucket():
 def test_is_error_text_detects_llm_error_messages():
     assert is_error_text("⚠ Groq API 錯誤：timeout")
     assert is_error_text("  ⚠ GROQ_API_KEY not set")
+    assert is_error_text(None)  # the answer agent's failure value since M4
     assert not is_error_text("APT28 is a Russian group ...")
 
 

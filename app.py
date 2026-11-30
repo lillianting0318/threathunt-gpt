@@ -9,7 +9,8 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 
 from rag_engine import RAGEngine
-from pipeline import run_pipeline, run_log_triage_pipeline, simulate_logs
+from pipeline import run_log_triage_pipeline, simulate_logs
+import service
 
 # ──────────────────────────────────────────
 # 頁面配置
@@ -513,7 +514,7 @@ with st.sidebar:
             # does not — fall back to the box and resolve it to a real group.
             raw = (st.session_state.selected_group
                 or st.session_state.get("query_input", "")).strip()
-            g = rag.find_group(raw) if raw else None
+            g = service.resolve_group(rag, raw)[0] if raw else None
             if not g:
                 st.warning("No matching group — pick one from the list below.")
             elif g in st.session_state.compare_groups:
@@ -612,7 +613,7 @@ if auto_run:
 
 if (run_btn or auto_run) and query.strip():
     with st.spinner("Running 3-agent pipeline..."):
-        result = run_pipeline(group_name=query.strip(), rag=rag)
+        result = service.hunt(rag, query)
 
     # Error handling
     if result.get("status") == "error":
@@ -684,9 +685,13 @@ if (run_btn or auto_run) and query.strip():
         """, unsafe_allow_html=True)
 
         st.markdown('<div class="section-label" style="margin-top:20px;">Agent 03 — Analytical Assessment</div>', unsafe_allow_html=True)
+        if answer.get("hunt_summary"):
+            summary_html = answer["hunt_summary"].replace(chr(10), "<br>")
+        else:
+            summary_html = f"⚠ Hunt summary unavailable: {answer.get('summary_error') or 'unknown error'}"
         st.markdown(f"""
         <div class="info-card" style="border-left-color: #4a90e2;">
-        {answer['hunt_summary'].replace(chr(10), '<br>')}
+        {summary_html}
         </div>
         """, unsafe_allow_html=True)
 
@@ -762,7 +767,7 @@ elif st.session_state.compare_mode and len(st.session_state.compare_groups) >= 2
     with st.spinner(f"Analysing {len(groups_to_compare)} groups..."):
         compare_results = []
         for g in groups_to_compare:
-            r = run_pipeline(group_name=g, rag=rag)
+            r = service.hunt(rag, g)
             if r.get("status") != "error":
                 compare_results.append(r)
 

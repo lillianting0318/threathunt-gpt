@@ -1,0 +1,1709 @@
+{
+  "embed_model": "all-MiniLM-L6-v2",
+  "packages": {
+    "torch": "2.9.1",
+    "sentence-transformers": "5.3.0",
+    "transformers": "5.3.0",
+    "faiss-cpu": "1.13.2",
+    "numpy": "2.4.6"
+  },
+  "sets": {
+    "dev": {
+      "summary": {
+        "n": 87,
+        "accuracy": 0.9540229885057471,
+        "false_match_rate_out_of_scope": 0.0,
+        "wrong_group_rate_in_scope": 0.0,
+        "by_method": {
+          "exact": 22,
+          "alias": 15,
+          "substring": 1,
+          "word_boundary": 3,
+          "none": 34,
+          "semantic": 2,
+          "normalized": 10
+        }
+      },
+      "outcomes": {
+        "ex-01": {
+          "query": "APT28",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "ex-02": {
+          "query": "Lazarus Group",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "ex-03": {
+          "query": "FIN7",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "ex-04": {
+          "query": "Akira",
+          "expected": "Akira",
+          "actual": "Akira",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "ex-05": {
+          "query": "ALLANITE",
+          "expected": "ALLANITE",
+          "actual": "ALLANITE",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "ex-06": {
+          "query": "admin@338",
+          "expected": "admin@338",
+          "actual": "admin@338",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "ex-07": {
+          "query": "Aoqin Dragon",
+          "expected": "Aoqin Dragon",
+          "actual": "Aoqin Dragon",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "al-01": {
+          "query": "Fancy Bear",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-02": {
+          "query": "Cozy Bear",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-03": {
+          "query": "Comment Crew",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-04": {
+          "query": "Buckeye",
+          "expected": "APT3",
+          "actual": "APT3",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-05": {
+          "query": "OceanLotus",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-06": {
+          "query": "Hidden Cobra",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-07": {
+          "query": "Carbon Spider",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-08": {
+          "query": "Rocket Kitten",
+          "expected": "Ajax Security Team",
+          "actual": "Ajax Security Team",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-09": {
+          "query": "Numbered Panda",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-10": {
+          "query": "Elfin",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-11": {
+          "query": "Forest Blizzard",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-12": {
+          "query": "Midnight Blizzard",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-13": {
+          "query": "Onyx Sleet",
+          "expected": "Andariel",
+          "actual": "Andariel",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-14": {
+          "query": "Peach Sandstorm",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "al-15": {
+          "query": "Sangria Tempest",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "pa-01": {
+          "query": "lazarus",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "substring",
+          "outcome": "correct"
+        },
+        "pa-02": {
+          "query": "cobalt group",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "pa-03": {
+          "query": "ajax security team",
+          "expected": "Ajax Security Team",
+          "actual": "Ajax Security Team",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "pa-04": {
+          "query": "Tell me about APT29",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "pa-05": {
+          "query": "What techniques does FIN7 use?",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "pa-06": {
+          "query": "I need a hunt plan for APT33",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "pa-07": {
+          "query": "aoqin dragon",
+          "expected": "Aoqin Dragon",
+          "actual": "Aoqin Dragon",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-01": {
+          "query": "APT1",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-02": {
+          "query": "APT12",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-03": {
+          "query": "APT16",
+          "expected": "APT16",
+          "actual": "APT16",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-04": {
+          "query": "APT17",
+          "expected": "APT17",
+          "actual": "APT17",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-05": {
+          "query": "APT18",
+          "expected": "APT18",
+          "actual": "APT18",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-06": {
+          "query": "APT19",
+          "expected": "APT19",
+          "actual": "APT19",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-07": {
+          "query": "APT3",
+          "expected": "APT3",
+          "actual": "APT3",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-08": {
+          "query": "APT30",
+          "expected": "APT30",
+          "actual": "APT30",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-09": {
+          "query": "APT32",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-10": {
+          "query": "APT33",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-11": {
+          "query": "APT-C-23",
+          "expected": "APT-C-23",
+          "actual": "APT-C-23",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "co-12": {
+          "query": "APT-C-36",
+          "expected": "APT-C-36",
+          "actual": "APT-C-36",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "de-01": {
+          "query": "the group behind the SolarWinds supply chain compromise",
+          "expected": "APT29",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "de-02": {
+          "query": "North Korean actors who stole funds from banks over SWIFT",
+          "expected": "Lazarus Group",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "de-03": {
+          "query": "Russian military intelligence unit that targeted the DNC in 2016",
+          "expected": "APT28",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "de-04": {
+          "query": "Chinese PLA Unit 61398",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "semantic",
+          "outcome": "correct"
+        },
+        "de-05": {
+          "query": "financially motivated group that targeted point-of-sale systems in US restaurants",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "semantic",
+          "outcome": "correct"
+        },
+        "de-06": {
+          "query": "Iranian group that used the Shamoon wiper against Saudi energy firms",
+          "expected": "APT33",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "oo-01": {
+          "query": "Sandworm Team",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-02": {
+          "query": "Volt Typhoon",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-03": {
+          "query": "Wizard Spider",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-04": {
+          "query": "Kimsuky",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-05": {
+          "query": "Charming Kitten",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-06": {
+          "query": "Equation Group",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-07": {
+          "query": "Turla",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-08": {
+          "query": "qwertyuiop",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-09": {
+          "query": "what is the weather in Vancouver today",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "oo-10": {
+          "query": "how do I reset my password",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-01": {
+          "query": "APT34",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-02": {
+          "query": "APT35",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-03": {
+          "query": "APT31",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-04": {
+          "query": "APT27",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-05": {
+          "query": "APT14",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-06": {
+          "query": "FIN4",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-07": {
+          "query": "FIN10",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-08": {
+          "query": "FIN12",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-09": {
+          "query": "BlackCat",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-10": {
+          "query": "Cl0p",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-11": {
+          "query": "REvil",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-12": {
+          "query": "Emotet",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-13": {
+          "query": "TrickBot",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-14": {
+          "query": "Salt Typhoon",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-15": {
+          "query": "Darkhotel",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-16": {
+          "query": "malware",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-17": {
+          "query": "phishing",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-18": {
+          "query": "espionage",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-19": {
+          "query": "Google",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "su-20": {
+          "query": "Cobalt Kitty",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "sv-01": {
+          "query": "apt-12",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-02": {
+          "query": "APT_18",
+          "expected": "APT18",
+          "actual": "APT18",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-03": {
+          "query": "Fin-7",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-04": {
+          "query": "Lazarus-Group",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-05": {
+          "query": "Ajax-Security-Team",
+          "expected": "Ajax Security Team",
+          "actual": "Ajax Security Team",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-06": {
+          "query": "APT 16",
+          "expected": "APT16",
+          "actual": "APT16",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-07": {
+          "query": "Aoqin-Dragon",
+          "expected": "Aoqin Dragon",
+          "actual": "Aoqin Dragon",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-08": {
+          "query": "Cobalt_Group",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-09": {
+          "query": "Carbon-Spider",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "sv-10": {
+          "query": "Comment_Crew",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "normalized",
+          "outcome": "correct"
+        }
+      }
+    },
+    "test_v1": {
+      "summary": {
+        "n": 150,
+        "accuracy": 0.9266666666666666,
+        "false_match_rate_out_of_scope": 0.05,
+        "wrong_group_rate_in_scope": 0.0,
+        "by_method": {
+          "exact": 30,
+          "alias": 40,
+          "word_boundary": 23,
+          "normalized": 6,
+          "none": 47,
+          "substring": 3,
+          "semantic": 1
+        }
+      },
+      "outcomes": {
+        "t-001": {
+          "query": "apt1",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-002": {
+          "query": "Apt12",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-003": {
+          "query": "apt16",
+          "expected": "APT16",
+          "actual": "APT16",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-004": {
+          "query": "Apt17",
+          "expected": "APT17",
+          "actual": "APT17",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-005": {
+          "query": "apt18",
+          "expected": "APT18",
+          "actual": "APT18",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-006": {
+          "query": "apt19",
+          "expected": "APT19",
+          "actual": "APT19",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-007": {
+          "query": "apt28",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-008": {
+          "query": "Apt29",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-009": {
+          "query": "apt3",
+          "expected": "APT3",
+          "actual": "APT3",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-010": {
+          "query": "apt30",
+          "expected": "APT30",
+          "actual": "APT30",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-011": {
+          "query": "apt32",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-012": {
+          "query": "apt33",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-013": {
+          "query": "apt-c-23",
+          "expected": "APT-C-23",
+          "actual": "APT-C-23",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-014": {
+          "query": "Apt-C-36",
+          "expected": "APT-C-36",
+          "actual": "APT-C-36",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-015": {
+          "query": "Agrius",
+          "expected": "Agrius",
+          "actual": "Agrius",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-016": {
+          "query": "AGRIUS",
+          "expected": "Agrius",
+          "actual": "Agrius",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-017": {
+          "query": "Ajax Security Team",
+          "expected": "Ajax Security Team",
+          "actual": "Ajax Security Team",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-018": {
+          "query": "AKIRA",
+          "expected": "Akira",
+          "actual": "Akira",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-019": {
+          "query": "Andariel",
+          "expected": "Andariel",
+          "actual": "Andariel",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-020": {
+          "query": "ANDARIEL",
+          "expected": "Andariel",
+          "actual": "Andariel",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-021": {
+          "query": "allanite",
+          "expected": "ALLANITE",
+          "actual": "ALLANITE",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-022": {
+          "query": "AOQIN DRAGON",
+          "expected": "Aoqin Dragon",
+          "actual": "Aoqin Dragon",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-023": {
+          "query": "Cobalt Group",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-024": {
+          "query": "COBALT GROUP",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-025": {
+          "query": "fin7",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-026": {
+          "query": "lazarus group",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-027": {
+          "query": "LAZARUS GROUP",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-028": {
+          "query": "ADMIN@338",
+          "expected": "admin@338",
+          "actual": "admin@338",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-029": {
+          "query": "  APT28  ",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-030": {
+          "query": "\tFIN7\n",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "exact",
+          "outcome": "correct"
+        },
+        "t-031": {
+          "query": "Sofacy",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-032": {
+          "query": "Sednit",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-033": {
+          "query": "Pawn Storm",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-034": {
+          "query": "Strontium",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-035": {
+          "query": "Tsar Team",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-036": {
+          "query": "The Dukes",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-037": {
+          "query": "Nobelium",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-038": {
+          "query": "YTTRIUM",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-039": {
+          "query": "Dark Halo",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-040": {
+          "query": "UNC2452",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-041": {
+          "query": "Comment Panda",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-042": {
+          "query": "Comment Group",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-043": {
+          "query": "Gothic Panda",
+          "expected": "APT3",
+          "actual": "APT3",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-044": {
+          "query": "UPS Team",
+          "expected": "APT3",
+          "actual": "APT3",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-045": {
+          "query": "Deputy Dog",
+          "expected": "APT17",
+          "actual": "APT17",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-046": {
+          "query": "Dynamite Panda",
+          "expected": "APT18",
+          "actual": "APT18",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-047": {
+          "query": "Codoso",
+          "expected": "APT19",
+          "actual": "APT19",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-048": {
+          "query": "Sunshop Group",
+          "expected": "APT19",
+          "actual": "APT19",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-049": {
+          "query": "IXESHE",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-050": {
+          "query": "DynCalc",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-051": {
+          "query": "SeaLotus",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-052": {
+          "query": "APT-C-00",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-053": {
+          "query": "Bismuth",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-054": {
+          "query": "Canvas Cyclone",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-055": {
+          "query": "Holmium",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-056": {
+          "query": "Pink Sandstorm",
+          "expected": "Agrius",
+          "actual": "Agrius",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-057": {
+          "query": "Agonizing Serpens",
+          "expected": "Agrius",
+          "actual": "Agrius",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-058": {
+          "query": "BlackShadow",
+          "expected": "Agrius",
+          "actual": "Agrius",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-059": {
+          "query": "Flying Kitten",
+          "expected": "Ajax Security Team",
+          "actual": "Ajax Security Team",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-060": {
+          "query": "Gold Sahara",
+          "expected": "Akira",
+          "actual": "Akira",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-061": {
+          "query": "Punk Spider",
+          "expected": "Akira",
+          "actual": "Akira",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-062": {
+          "query": "Plutonium",
+          "expected": "Andariel",
+          "actual": "Andariel",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-063": {
+          "query": "Silent Chollima",
+          "expected": "Andariel",
+          "actual": "Andariel",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-064": {
+          "query": "Cobalt Gang",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-065": {
+          "query": "Gold Kingswood",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-066": {
+          "query": "Gold Niagara",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-067": {
+          "query": "ITG14",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-068": {
+          "query": "Diamond Sleet",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-069": {
+          "query": "ZINC",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-070": {
+          "query": "Arid Viper",
+          "expected": "APT-C-23",
+          "actual": "APT-C-23",
+          "method": "alias",
+          "outcome": "correct"
+        },
+        "t-071": {
+          "query": "APT1 indicators",
+          "expected": "APT1",
+          "actual": "APT1",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-072": {
+          "query": "indicators for APT12",
+          "expected": "APT12",
+          "actual": "APT12",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-073": {
+          "query": "hunt for APT16 activity",
+          "expected": "APT16",
+          "actual": "APT16",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-074": {
+          "query": "APT17's malware",
+          "expected": "APT17",
+          "actual": "APT17",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-075": {
+          "query": "is APT18 still active?",
+          "expected": "APT18",
+          "actual": "APT18",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-076": {
+          "query": "APT19 phishing campaign",
+          "expected": "APT19",
+          "actual": "APT19",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-077": {
+          "query": "report on APT3",
+          "expected": "APT3",
+          "actual": "APT3",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-078": {
+          "query": "APT30 targets in Southeast Asia",
+          "expected": "APT30",
+          "actual": "APT30",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-079": {
+          "query": "APT32 in Vietnam",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-080": {
+          "query": "what does APT33 target?",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-081": {
+          "query": "APT-C-23 mobile malware",
+          "expected": "APT-C-23",
+          "actual": "APT-C-23",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-082": {
+          "query": "APT-C-36 phishing in Colombia",
+          "expected": "APT-C-36",
+          "actual": "APT-C-36",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-083": {
+          "query": "FIN7 TTPs",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-084": {
+          "query": "techniques used by Andariel",
+          "expected": "Andariel",
+          "actual": "Andariel",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-085": {
+          "query": "Akira ransomware",
+          "expected": "Akira",
+          "actual": "Akira",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-086": {
+          "query": "detections for Agrius",
+          "expected": "Agrius",
+          "actual": "Agrius",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-087": {
+          "query": "timeline of Cobalt Group attacks",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-088": {
+          "query": "ALLANITE ICS activity",
+          "expected": "ALLANITE",
+          "actual": "ALLANITE",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-089": {
+          "query": "admin@338 targets",
+          "expected": "admin@338",
+          "actual": "admin@338",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-090": {
+          "query": "Aoqin Dragon espionage",
+          "expected": "Aoqin Dragon",
+          "actual": "Aoqin Dragon",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-091": {
+          "query": "APT 28",
+          "expected": "APT28",
+          "actual": "APT28",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "t-092": {
+          "query": "APT-29",
+          "expected": "APT29",
+          "actual": "APT29",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "t-093": {
+          "query": "apt_33",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "t-094": {
+          "query": "Fin 7",
+          "expected": "FIN7",
+          "actual": "FIN7",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "t-095": {
+          "query": "Lazerus Group",
+          "expected": "Lazarus Group",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-096": {
+          "query": "Lazarus Grp",
+          "expected": "Lazarus Group",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-097": {
+          "query": "Andarial",
+          "expected": "Andariel",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-098": {
+          "query": "Akria",
+          "expected": "Akira",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-099": {
+          "query": "Agrios",
+          "expected": "Agrius",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-100": {
+          "query": "Aoquin Dragon",
+          "expected": "Aoqin Dragon",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-101": {
+          "query": "Cobalt Grp",
+          "expected": "Cobalt Group",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-102": {
+          "query": "Fancy Bare",
+          "expected": "APT28",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-103": {
+          "query": "Cozy Bera",
+          "expected": "APT29",
+          "actual": null,
+          "method": null,
+          "outcome": "missed"
+        },
+        "t-104": {
+          "query": "Ocean Lotus",
+          "expected": "APT32",
+          "actual": "APT32",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "t-105": {
+          "query": "Hidden-Cobra",
+          "expected": "Lazarus Group",
+          "actual": "Lazarus Group",
+          "method": "normalized",
+          "outcome": "correct"
+        },
+        "t-106": {
+          "query": "Ajax",
+          "expected": "Ajax Security Team",
+          "actual": "Ajax Security Team",
+          "method": "substring",
+          "outcome": "correct"
+        },
+        "t-107": {
+          "query": "Aoqin",
+          "expected": "Aoqin Dragon",
+          "actual": "Aoqin Dragon",
+          "method": "substring",
+          "outcome": "correct"
+        },
+        "t-108": {
+          "query": "Cobalt",
+          "expected": "Cobalt Group",
+          "actual": "Cobalt Group",
+          "method": "substring",
+          "outcome": "correct"
+        },
+        "t-109": {
+          "query": "Allanite group",
+          "expected": "ALLANITE",
+          "actual": "ALLANITE",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-110": {
+          "query": "APT33 (Elfin)",
+          "expected": "APT33",
+          "actual": "APT33",
+          "method": "word_boundary",
+          "outcome": "correct"
+        },
+        "t-111": {
+          "query": "APT41",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-112": {
+          "query": "APT38",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-113": {
+          "query": "APT10",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-114": {
+          "query": "APT37",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-115": {
+          "query": "APT39",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-116": {
+          "query": "APT40",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-117": {
+          "query": "APT5",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-118": {
+          "query": "APT2",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-119": {
+          "query": "APT290",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-120": {
+          "query": "APT-C-99",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-121": {
+          "query": "FIN6",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-122": {
+          "query": "FIN8",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-123": {
+          "query": "FIN11",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-124": {
+          "query": "FIN70",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-125": {
+          "query": "MuddyWater",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-126": {
+          "query": "OilRig",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-127": {
+          "query": "Gamaredon Group",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-128": {
+          "query": "Mustang Panda",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-129": {
+          "query": "Scattered Spider",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-130": {
+          "query": "LockBit",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-131": {
+          "query": "Conti",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-132": {
+          "query": "Lapsus$",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-133": {
+          "query": "Dragonfly",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-134": {
+          "query": "Leviathan",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-135": {
+          "query": "Cobalt Strike",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-136": {
+          "query": "Mimikatz",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-137": {
+          "query": "Akira Kurosawa films",
+          "expected": null,
+          "actual": "Akira",
+          "method": "word_boundary",
+          "outcome": "wrong"
+        },
+        "t-138": {
+          "query": "lazarus pits in fiction",
+          "expected": null,
+          "actual": "Lazarus Group",
+          "method": "semantic",
+          "outcome": "wrong"
+        },
+        "t-139": {
+          "query": "Microsoft",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-140": {
+          "query": "CrowdStrike",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-141": {
+          "query": "MITRE ATT&CK",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-142": {
+          "query": "T1059",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-143": {
+          "query": "ransomware",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-144": {
+          "query": "nation-state hackers",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-145": {
+          "query": "a group",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-146": {
+          "query": "hello",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-147": {
+          "query": "asdfghjkl",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-148": {
+          "query": "123456",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-149": {
+          "query": "how do I cook rice",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        },
+        "t-150": {
+          "query": "best coffee shops in Vancouver",
+          "expected": null,
+          "actual": null,
+          "method": null,
+          "outcome": "correct"
+        }
+      }
+    }
+  }
+}

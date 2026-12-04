@@ -1,0 +1,14 @@
+# Dependencies for the CI eval gate (python -m eval.gate).
+# The gate needs the real embedding model and FAISS, because Pass 4 of
+# resolve_group() embeds descriptive queries. It does not need Streamlit,
+# Groq, FastAPI or MCP.
+#
+# torch is installed separately in CI from the CPU-only index; the default
+# PyPI wheel bundles CUDA and is several GB.
+#
+# Pin these to exact versions once the first CI run is green (the gate
+# prints the installed versions): a new library release can shift the
+# embeddings slightly and flip a borderline Pass 4 decision.
+numpy>=2.0.0
+faiss-cpu>=1.7.4
+sentence-transformers>=2.6.1

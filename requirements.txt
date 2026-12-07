@@ -7,3 +7,7 @@ python-dotenv>=1.0.0
 fastmcp>=4.0.0
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
+# Imported lazily by agents/secrets_provider.py — only loaded when
+# TH_SECRETS_BACKEND is ssm or secretsmanager. Local dev (env backend) never
+# touches it, but we ship it in the image so prod can enable SSM with one env var.
+boto3>=1.34.0

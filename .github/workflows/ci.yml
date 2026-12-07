@@ -69,8 +69,48 @@ jobs:
           path: eval/results/gate_current.json
           if-no-files-found: ignore
 
+  # Static security checks: secret scan, SAST, dependency CVEs. Any finding
+  # fails the job and blocks build-and-push. Runs in parallel with `test`.
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0              # gitleaks needs full history to scan past commits
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install security tools
+        run: pip install bandit pip-audit
+
+      # Scans the whole git history AND the working tree for committed secrets.
+      # The local .env is .gitignored, so it won't be flagged unless someone
+      # force-adds it. A hit fails the job.
+      - name: gitleaks (secret scan)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Medium+ severity only — LOW is mostly style noise. Exclusions and any
+      # per-line `# nosec` ignores are configured in pyproject.toml / inline.
+      - name: bandit (SAST)
+        run: bandit -r . -c pyproject.toml --severity-level medium
+
+      # Known CVEs in runtime + dev + eval dependency sets. No pre-ignored vulns:
+      # if something fires, we triage it rather than silently allow-listing.
+      - name: pip-audit (runtime deps)
+        run: pip-audit -r requirements.txt --strict
+
+      - name: pip-audit (dev deps)
+        run: pip-audit -r requirements-dev.txt --strict
+
+      - name: pip-audit (eval deps)
+        run: pip-audit -r requirements-eval.txt --strict
+
   build-and-push:
-    needs: [test, eval]               # image is built ONLY if tests AND the eval gate passed
+    needs: [test, eval, security]     # image is built ONLY if tests, the eval gate, AND security all passed
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

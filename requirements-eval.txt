@@ -3,12 +3,19 @@
 # resolve_group() embeds descriptive queries. It does not need Streamlit,
 # Groq, FastAPI or MCP.
 #
-# torch is installed separately in CI from the CPU-only index; the default
-# PyPI wheel bundles CUDA and is several GB.
+# torch is installed separately in CI from the CPU-only index (pinned in
+# .github/workflows/ci.yml); the default PyPI wheel bundles CUDA and is
+# several GB.
 #
-# Pin these to exact versions once the first CI run is green (the gate
-# prints the installed versions): a new library release can shift the
-# embeddings slightly and flip a borderline Pass 4 decision.
-numpy>=2.0.0
-faiss-cpu>=1.7.4
-sentence-transformers>=2.6.1
+# Pinned to the newest releases available at the last green CI run
+# (Nov 30, 2026; Python 3.11, so numpy stays on 2.4.x). Unpinned,
+# every run picks up the newest releases, and a release can change the
+# embeddings or break model loading with no change in this repo. Upgrade
+# on purpose: bump the pins, run the gate, and update the baseline if
+# Pass 4 results move.
+numpy==2.4.6
+faiss-cpu==1.16.0
+sentence-transformers==6.3.0
+transformers==5.24.1
+huggingface-hub==2.5.0
+tokenizers==0.23.3

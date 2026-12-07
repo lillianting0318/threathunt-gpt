@@ -322,10 +322,12 @@ def simulate_logs(
 
     for i, eid in enumerate(event_ids):
         mapping = EVENT_TTP_MAP.get(eid, {})
-        ts = now - timedelta(minutes=random.randint(0, 59), seconds=random.randint(0, 59))
-        account = random.choice(_SAMPLE_ACCOUNTS)
-        computer = random.choice(_SAMPLE_COMPUTERS)
-        src_ip = random.choice(_SAMPLE_IPS) if eid in (4625, 4624, 4648, 4776) else None
+        # Synthetic demo log generator: `random` picks display-only fields
+        # (fake account/host/IP/jitter), never key/token/nonce material.
+        ts = now - timedelta(minutes=random.randint(0, 59), seconds=random.randint(0, 59))  # nosec B311
+        account = random.choice(_SAMPLE_ACCOUNTS)  # nosec B311
+        computer = random.choice(_SAMPLE_COMPUTERS)  # nosec B311
+        src_ip = random.choice(_SAMPLE_IPS) if eid in (4625, 4624, 4648, 4776) else None  # nosec B311
 
         events.append(LogEvent(
             event_id=eid,

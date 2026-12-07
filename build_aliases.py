@@ -23,7 +23,10 @@ OUT_PATH = "group_aliases.json"
 
 def main() -> None:
     print("Downloading MITRE ATT&CK STIX (~50 MB)...", file=sys.stderr)
-    with urllib.request.urlopen(STIX_URL) as resp:
+    # STIX_URL is a hardcoded HTTPS constant to MITRE's public repo, and this
+    # script is an offline dev tool — not runtime code — so the generic
+    # url-scheme warning doesn't apply here.
+    with urllib.request.urlopen(STIX_URL) as resp:  # nosec B310
         bundle = json.load(resp)
 
     alias_to_groups = defaultdict(set)

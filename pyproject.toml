@@ -1,0 +1,15 @@
+[tool.bandit]
+# Scan the whole repo by default; CI runs `bandit -r . -c pyproject.toml --severity-level medium`.
+# Tests are excluded because bandit's default signal (asserts, fixture passwords) is
+# noise there. `app.py.bak` is a stale snapshot we don't ship.
+exclude_dirs = [
+    "tests",
+    "venv",
+    ".venv",
+    "eval/results",
+    "cache",
+    "__pycache__",
+    ".pytest_cache",
+]
+# No global `skips`: each exception should live next to the line it covers,
+# with an inline `# nosec <ID>` plus a one-line reason.

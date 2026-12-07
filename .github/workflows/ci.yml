@@ -15,11 +15,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      # requirements-dev.txt deliberately excludes faiss / sentence-transformers /
-      # torch. conftest.py stubs those heavy modules, so the unit tests run with
-      # only numpy + pytest + pytest-mock — no model download, no GPU, no network.
+      # requirements-dev.lock pins every package, transitive ones included, so a
+      # bad upstream release cannot break this job (Dec 4: opentelemetry-api
+      # 1.46.0 broke FastAPI's TestClient for a few hours). It deliberately
+      # excludes faiss / sentence-transformers / torch: conftest.py stubs those.
       - name: Install dev dependencies
-        run: pip install -r requirements-dev.txt
+        run: pip install -r requirements-dev.lock
 
       - name: Run tests
         run: pytest -q
@@ -53,7 +54,7 @@ jobs:
       # CPU-only torch first, so sentence-transformers does not pull the CUDA build.
       - name: Install eval dependencies
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-eval.txt
           pip freeze | grep -iE '^(torch|sentence-transformers|transformers|faiss-cpu|numpy)=='
 
@@ -98,16 +99,21 @@ jobs:
       - name: bandit (SAST)
         run: bandit -r . -c pyproject.toml --severity-level medium
 
-      # Known CVEs in runtime + dev + eval dependency sets. No pre-ignored vulns:
-      # if something fires, we triage it rather than silently allow-listing.
-      - name: pip-audit (runtime deps)
-        run: pip-audit -r requirements.txt --strict
-
-      - name: pip-audit (dev deps)
-        run: pip-audit -r requirements-dev.txt --strict
-
-      - name: pip-audit (eval deps)
-        run: pip-audit -r requirements-eval.txt --strict
+      # Known CVEs in the exact versions that ship: the Docker image
+      # (requirements.lock + torch), the test job and the eval job. Auditing the
+      # lockfiles with --no-deps checks what is actually installed, instead of
+      # re-resolving the loose requirements*.txt to whatever is newest today.
+      # No pre-ignored vulns: if something fires, triage it, don't allow-list it.
+      # Keep the torch version in step with the Dockerfile.
+      - name: pip-audit (pinned dependencies)
+        run: |
+          echo "torch==2.15.0" > "$RUNNER_TEMP/torch.txt"
+          # One run per file: the files may pin a shared package at different
+          # versions, which pip-audit rejects when they are combined.
+          for f in requirements.lock requirements-dev.lock requirements-eval.txt "$RUNNER_TEMP/torch.txt"; do
+            echo "== $f"
+            pip-audit --strict --no-deps --disable-pip -r "$f"
+          done
 
   build-and-push:
     needs: [test, eval, security]     # image is built ONLY if tests, the eval gate, AND security all passed

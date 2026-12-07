@@ -22,6 +22,8 @@ try:
 except ImportError:
     pass
 
+from agents.secrets_provider import get_groq_api_key, SecretsBackendError
+
 logger = logging.getLogger(__name__)
 
 # ── LLM model (override with TH_LLM_MODEL in .env) ────
@@ -35,12 +37,13 @@ def _get_groq_client():
     if _groq_client is None:
         try:
             from groq import Groq
-            api_key = os.environ.get("GROQ_API_KEY", "")
-            if not api_key:
-                return None
-            _groq_client = Groq(api_key=api_key)
         except ImportError:
             return None
+        try:
+            api_key = get_groq_api_key()
+        except SecretsBackendError:
+            return None
+        _groq_client = Groq(api_key=api_key)
     return _groq_client
 
 
@@ -60,11 +63,13 @@ def _call_llm(prompt: str) -> str:
     client = _get_groq_client()
 
     if client is None:
-        if not os.environ.get("GROQ_API_KEY", ""):
-            raise LLMError(
-                "GROQ_API_KEY is not set. Export it or add GROQ_API_KEY=gsk_... "
-                "to .env in the project root (free key: https://console.groq.com)."
-            )
+        # Two ways to land here: the secrets backend couldn't supply a key,
+        # or the groq package isn't installed. Re-run the lookup to surface
+        # the backend's own error message when that's the cause.
+        try:
+            get_groq_api_key()
+        except SecretsBackendError as e:
+            raise LLMError(str(e)) from e
         raise LLMError("The groq package is not installed: pip install groq")
 
     try:

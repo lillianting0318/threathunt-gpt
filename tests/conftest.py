@@ -50,6 +50,17 @@ if "sentence_transformers" not in sys.modules:
 from rag_engine import RAGEngine  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _reset_secrets_cache():
+    """The Groq-key provider caches the resolved key in-process (one SSM call
+    per container, not per request). That cache would leak between tests —
+    reset it before and after each test."""
+    from agents import secrets_provider
+    secrets_provider._reset_cache_for_tests()
+    yield
+    secrets_provider._reset_cache_for_tests()
+
+
 @pytest.fixture
 def rag():
     """

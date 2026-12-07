@@ -17,6 +17,7 @@ requirements-eval.txt
 # Not needed at run time: evals, their results, tooling
 eval
 scripts
+deploy
 *.bak
 
 # Local index cache; the container builds its own

@@ -242,6 +242,32 @@ merge to main → CI (tests, eval gate, security scans) → image on GHCR
 
 If the LLM call for the hunt summary fails (no API key, Groq error or timeout, empty output), `/hunt` still returns `200` with every part that does not depend on the LLM, sets `hunt_summary` to `null`, and puts the reason in `summary_error`.
 
+### API-key authentication
+
+Each endpoint except `/health` is behind a per-key scope check (`auth.py`). Keys live hashed in a JSON file; the raw key is printed once when the admin CLI creates it.
+
+```bash
+python -m scripts.manage_keys init                                                    # one-time, creates ./dev_keys.json
+python -m scripts.manage_keys create --name dev-admin --scopes '*'                    # admin key
+python -m scripts.manage_keys create --name read-only  --scopes groups.resolve techniques.get
+export TH_API_KEYS_PATH=./dev_keys.json
+uvicorn api:app --reload
+
+curl -H "X-API-Key: <raw-key>" http://localhost:8000/techniques/T1059
+```
+
+Scopes: `groups.resolve`, `techniques.get`, `hunt.run`, plus `*` for all. A valid key missing the scope returns **403**; no / unknown key returns **401** with `WWW-Authenticate: ApiKey`. Each decision writes one JSON line to stderr (`{"ts":..., "key":"read-only", "decision":"deny_scope", ...}`); raw keys and request bodies are never logged.
+
+**Dev vs prod**:
+
+| State | Behavior |
+|---|---|
+| `TH_API_KEYS_PATH` unset | auth **off** (startup warning); dev default |
+| `TH_API_KEYS_PATH` set, file exists | auth **on** |
+| `TH_REQUIRE_AUTH=true` and file missing/unset | startup **fails** (prod guardrail against silent no-auth) |
+
+MCP tools (`mcp_server.py`) share the scope vocabulary (`mcp.lookup_technique`, `mcp.resolve_apt_group`, `mcp.search_kb`) but enforcement is off by default on the stdio transport; set `TH_MCP_REQUIRE_AUTH=true` and `TH_MCP_KEY=<raw-key>` to enforce when running MCP over HTTP.
+
 ---
 
 ## Groq API Key Setup

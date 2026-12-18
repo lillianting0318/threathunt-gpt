@@ -5,13 +5,19 @@ The app is built with an engine_factory that returns the stubbed `rag`
 fixture from conftest.py, so these tests never load FAISS or the embedding
 model. `with TestClient(app)` runs the lifespan handler, which is where the
 real app loads its engine.
+
+By default the test client runs in auth-OFF mode (TH_API_KEYS_PATH unset).
+The auth-ENABLED path is covered by the fixtures at the bottom of this file.
 """
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
 import agents.answer_agent as answer_agent
 from agents.answer_agent import LLMError
 from api import create_app
+from auth import hash_key
 from rag_engine import ICS_TECHNIQUES
 
 
@@ -174,3 +180,83 @@ def test_hunt_unknown_group_is_404(client, monkeypatch):
 def test_hunt_missing_or_blank_group_is_422(client, payload):
     r = client.post("/hunt", json=payload)
     assert r.status_code == 422
+
+
+# ─── auth path ──────────────────────────────────────────────
+# A keys file is written per test and TH_API_KEYS_PATH is set via
+# monkeypatch, so create_app() picks it up and enables auth.
+
+def _write_keys(tmp_path, *, key="THE_KEY", scopes=("*",), name="test-key"):
+    kf = tmp_path / "keys.json"
+    kf.write_text(json.dumps({
+        "keys": [{
+            "name":       name,
+            "hash":       hash_key(key),
+            "scopes":     list(scopes),
+            "created_at": "2026-12-20",
+        }]
+    }))
+    return kf
+
+
+@pytest.fixture
+def auth_client(rag, tmp_path, monkeypatch):
+    kf = _write_keys(tmp_path)
+    monkeypatch.setenv("TH_API_KEYS_PATH", str(kf))
+    app = create_app(engine_factory=lambda: rag)
+    with TestClient(app) as c:
+        yield c
+
+
+def test_health_does_not_require_a_key(auth_client):
+    # Load balancers check /health without credentials; the service must
+    # answer it the same whether or not auth is on.
+    r = auth_client.get("/health")
+    assert r.status_code == 200
+
+
+def test_groups_resolve_without_key_is_401(auth_client):
+    r = auth_client.get("/groups/resolve", params={"name": "APT1"})
+    assert r.status_code == 401
+    assert "www-authenticate" in {k.lower() for k in r.headers}
+
+
+def test_groups_resolve_with_valid_wildcard_key_is_200(auth_client):
+    r = auth_client.get("/groups/resolve",
+                        params={"name": "APT1"},
+                        headers={"X-API-Key": "THE_KEY"})
+    assert r.status_code == 200
+    assert r.json()["group"] == "APT1"
+
+
+def test_hunt_requires_the_hunt_scope(rag, tmp_path, monkeypatch):
+    # Key has groups.resolve + techniques.get but not hunt.run.
+    kf = _write_keys(tmp_path, scopes=["groups.resolve", "techniques.get"])
+    monkeypatch.setenv("TH_API_KEYS_PATH", str(kf))
+    monkeypatch.setattr(answer_agent, "_call_llm", lambda prompt: "unused")
+
+    app = create_app(engine_factory=lambda: rag)
+    with TestClient(app) as c:
+        # Same key, two endpoints, two different decisions:
+        ok = c.get("/techniques/T1059", headers={"X-API-Key": "THE_KEY"})
+        denied = c.post("/hunt", json={"group": "APT1"},
+                        headers={"X-API-Key": "THE_KEY"})
+
+    assert ok.status_code == 200
+    assert denied.status_code == 403
+    assert "hunt.run" in denied.json()["detail"]
+
+
+def test_wrong_key_is_401_not_403(auth_client):
+    # "Who are you?" distinction: a bogus key is 401, a valid key with
+    # insufficient scope is 403. Mixing them up would break client retry logic.
+    r = auth_client.get("/techniques/T1059",
+                        headers={"X-API-Key": "DEFINITELY-WRONG"})
+    assert r.status_code == 401
+
+
+def test_prod_guardrail_startup_fails_when_file_missing(rag, tmp_path, monkeypatch):
+    monkeypatch.setenv("TH_API_KEYS_PATH", str(tmp_path / "does-not-exist.json"))
+    monkeypatch.setenv("TH_REQUIRE_AUTH", "true")
+    with pytest.raises(RuntimeError, match="keys file missing"):
+        create_app(engine_factory=lambda: rag)

@@ -15,6 +15,11 @@ env/
 .env.*
 !.env.example
 
+# API keys (the admin CLI writes TH_API_KEYS_PATH, default dev_keys.json).
+# The file holds only hashes, but the names/scopes still shouldn't be public.
+dev_keys.json
+*_keys.json
+
 # macOS
 .DS_Store
 

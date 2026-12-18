@@ -61,6 +61,17 @@ def _reset_secrets_cache():
     secrets_provider._reset_cache_for_tests()
 
 
+@pytest.fixture(autouse=True)
+def _reset_auth_state():
+    """auth.configure() sets module-level globals. Reset them so one test's
+    enabled KeyStore doesn't leak into the next (which may expect dev-mode
+    unauth)."""
+    import auth
+    auth.reset_for_tests()
+    yield
+    auth.reset_for_tests()
+
+
 @pytest.fixture
 def rag():
     """

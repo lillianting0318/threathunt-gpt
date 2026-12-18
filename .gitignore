@@ -36,5 +36,8 @@ eval/cache.jsonl
 # Eval gate: the latest run (the committed baseline is eval/baseline.json)
 eval/results/gate_current.json
 
+# Injection eval: stdout log only; raw_*.jsonl and report.md are committed
+eval/injection/results/run.log
+
 # Enriched FAISS index cache (rebuilt automatically)
 cache/

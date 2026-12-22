@@ -13,10 +13,11 @@ request through app.state, never rebuilt per request.
 from contextlib import asynccontextmanager
 from typing import Callable, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 import service
+from auth import configure_from_env, require_scope
 
 
 # ─────────────────────────────────────────────────────────────
@@ -75,6 +76,10 @@ def _default_engine():
 def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
     """Build the app. Tests pass an engine_factory that returns a stub engine."""
 
+    # Auth config is read from env on every create_app() so tests can toggle
+    # it per-fixture via monkeypatch without needing to re-import the module.
+    configure_from_env()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.rag = engine_factory()
@@ -89,6 +94,8 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
+        # Health checks must work without a key; otherwise a load balancer
+        # would need the API key just to decide if the service is up.
         return HealthResponse(status="ok")
 
     @app.get("/groups/resolve", response_model=GroupResolution)
@@ -96,6 +103,7 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
         request: Request,
         name: str = Query(..., min_length=1, max_length=200,
                           description="Group name or alias, e.g. APT28 or Fancy Bear"),
+        _identity: dict = Depends(require_scope("groups.resolve")),
     ) -> GroupResolution:
         query = name.strip()
         if not query:
@@ -107,7 +115,11 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
         return GroupResolution(query=query, group=group, match_method=method)
 
     @app.get("/techniques/{technique_id}", response_model=Technique)
-    def get_technique(technique_id: str, request: Request) -> Technique:
+    def get_technique(
+        technique_id: str,
+        request: Request,
+        _identity: dict = Depends(require_scope("techniques.get")),
+    ) -> Technique:
         tid = service.normalize_technique_id(technique_id)
         if not service.is_valid_technique_id(tid):
             raise HTTPException(
@@ -122,7 +134,11 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
     # A plain `def`, not `async def`: the Groq call blocks, so FastAPI runs
     # this handler in its threadpool instead of stalling the event loop.
     @app.post("/hunt", response_model=HuntResponse)
-    def hunt(body: HuntRequest, request: Request) -> HuntResponse:
+    def hunt(
+        body: HuntRequest,
+        request: Request,
+        _identity: dict = Depends(require_scope("hunt.run")),
+    ) -> HuntResponse:
         query = body.group.strip()
         if not query:
             raise HTTPException(status_code=422, detail="group must not be blank")

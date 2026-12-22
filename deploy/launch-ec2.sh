@@ -6,10 +6,14 @@
 # encrypted root volume, standard CPU credits (no surprise burst charges),
 # and a security group that is created once with only TCP 8000 open.
 #
-# One-time prerequisites, both in us-east-2 / IAM:
+# One-time prerequisites, all in us-east-2 / IAM:
 #   - SSM SecureString parameter /threathunt-gpt/prod/groq-api-key
-#   - IAM role + instance profile "threathunt-ec2-role" whose only policy
-#     allows ssm:GetParameter on that one parameter
+#   - SSM SecureString parameter /threathunt-gpt/prod/api-keys
+#     (contents: the hashed-keys JSON produced by scripts/manage_keys.py;
+#      see scripts/prod_smoke.py docstring for the one-time upload command)
+#   - IAM role + instance profile "threathunt-ec2-role" with the inline
+#     policy at deploy/iam-policy.json: ssm:GetParameter on both parameters
+#     above, plus kms:Decrypt on the KMS key that encrypts them
 #
 # Usage: ./deploy/launch-ec2.sh            (t3.small)
 #        INSTANCE_TYPE=t3.micro ./deploy/launch-ec2.sh

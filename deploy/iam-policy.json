@@ -1,0 +1,21 @@
+{
+  "_comment": "Inline policy on IAM role 'threathunt-ec2-role'. The instance's only AWS permissions: read these two SSM parameters, and decrypt the KMS key that encrypts them. ARNs are placeholders — fill in the account ID and KMS key ID in us-east-2 before attaching.",
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadGroqAndApiKeyParams",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": [
+        "arn:aws:ssm:us-east-2:ACCOUNT_ID:parameter/threathunt-gpt/prod/groq-api-key",
+        "arn:aws:ssm:us-east-2:ACCOUNT_ID:parameter/threathunt-gpt/prod/api-keys"
+      ]
+    },
+    {
+      "Sid": "DecryptSsmSecureStrings",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-2:ACCOUNT_ID:key/KMS_KEY_ID_FOR_SSM"
+    }
+  ]
+}

@@ -12,10 +12,12 @@ IMPORTANT (stdio transport):
     will break the connection. Log to stderr instead (see log() below).
 """
 
+import os
 import sys
 from fastmcp import FastMCP
 from rag_engine import RAGEngine
 import service
+from auth import KeyStore
 
 
 def log(msg: str) -> None:
@@ -31,6 +33,49 @@ engine = RAGEngine()
 log("RAGEngine ready.")
 
 
+# Each tool's required scope. Kept here so the REST and MCP sides share a
+# vocabulary even though their transport and enforcement differ.
+TOOL_SCOPES = {
+    "lookup_technique":     "mcp.lookup_technique",
+    "resolve_apt_group":    "mcp.resolve_apt_group",
+    "search_knowledge_base": "mcp.search_kb",
+}
+
+
+# stdio MCP has no notion of a per-request header, so we read the caller's key
+# from TH_MCP_KEY (the client sets it when spawning the server). Enforcement
+# is gated on TH_MCP_REQUIRE_AUTH so the default stdio flow stays trusted.
+def _mcp_identity():
+    path = os.environ.get("TH_API_KEYS_PATH")
+    key = os.environ.get("TH_MCP_KEY")
+    if not path or not key:
+        return None
+    try:
+        return KeyStore.load_from_path(__import__("pathlib").Path(path)).verify(key)
+    except Exception as e:
+        log(f"MCP auth: key lookup failed: {e}")
+        return None
+
+
+def _check_scope(tool_name: str) -> None:
+    """Raise if TH_MCP_REQUIRE_AUTH=true and the caller's key is missing /
+    lacks the required scope. No-op otherwise (stdio trust model)."""
+    if os.environ.get("TH_MCP_REQUIRE_AUTH", "").lower() not in ("1", "true", "yes"):
+        return
+    scope = TOOL_SCOPES[tool_name]
+    identity = _mcp_identity()
+    if identity is None:
+        log(f'{{"decision":"deny_unauth","tool":"{tool_name}","scope":"{scope}"}}')
+        raise PermissionError(f"MCP tool {tool_name!r} requires a valid TH_MCP_KEY")
+    granted = identity.get("scopes", [])
+    if "*" not in granted and scope not in granted:
+        log(f'{{"decision":"deny_scope","tool":"{tool_name}","scope":"{scope}",'
+            f'"key":"{identity["name"]}"}}')
+        raise PermissionError(f"MCP key {identity['name']!r} lacks scope {scope}")
+    log(f'{{"decision":"allow","tool":"{tool_name}","scope":"{scope}",'
+        f'"key":"{identity["name"]}"}}')
+
+
 @mcp.tool
 def lookup_technique(technique_id: str) -> dict:
     """Look up a MITRE ATT&CK technique by its ID (e.g. T1059, T1566.001, T0855).
@@ -38,6 +83,7 @@ def lookup_technique(technique_id: str) -> dict:
     Returns the technique name, domain, and description.
     Use this when the user mentions a specific technique ID.
     """
+    _check_scope("lookup_technique")
     technique = service.lookup_technique(engine, technique_id)
     if technique is None:
         tid = service.normalize_technique_id(technique_id)
@@ -54,6 +100,7 @@ def resolve_apt_group(name: str) -> dict:
     fallback (with a distance threshold). Use this when the user asks about a
     threat actor.
     """
+    _check_scope("resolve_apt_group")
     group, match_method = service.resolve_group(engine, name)
     if group is None:
         return {"found": False, "query": name,
@@ -69,6 +116,7 @@ def search_knowledge_base(query: str, top_k: int = 5) -> list[dict]:
 
     Returns the top_k most relevant entries with their FAISS distance score.
     """
+    _check_scope("search_knowledge_base")
     results = engine.semantic_search(query, top_k=top_k)
     return [
         {

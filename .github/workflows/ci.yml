@@ -108,11 +108,18 @@ jobs:
       - name: pip-audit (pinned dependencies)
         run: |
           echo "torch==2.15.0" > "$RUNNER_TEMP/torch.txt"
+          # Ignored vulnerabilities (re-evaluate on each dep bump):
+          #   CVE-2026-137940 (pillow 13.0.0) — latest release on PyPI, no
+          #   fixed version published upstream yet. Pillow is a transitive
+          #   dep of sentence-transformers via transformers for image-model
+          #   code paths this project never touches (no `import PIL` / `Image`
+          #   anywhere in the repo). Drop the ignore when pillow ships a fix.
+          IGNORES="--ignore-vuln CVE-2026-137940"
           # One run per file: the files may pin a shared package at different
           # versions, which pip-audit rejects when they are combined.
           for f in requirements.lock requirements-dev.lock requirements-eval.txt "$RUNNER_TEMP/torch.txt"; do
             echo "== $f"
-            pip-audit --strict --no-deps --disable-pip -r "$f"
+            pip-audit --strict --no-deps --disable-pip -r "$f" $IGNORES
           done
 
   build-and-push:

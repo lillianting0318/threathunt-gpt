@@ -235,12 +235,14 @@ merge to main → CI (tests, eval gate, security scans) → image on GHCR
              → EC2 pulls it at first boot (deploy/user-data.sh) → API on port 8000
 ```
 
-- **No secret in the image or the environment.** The Groq key is an SSM Parameter Store SecureString. The app reads it at run time (`TH_SECRETS_BACKEND=ssm`, `agents/secrets_provider.py`) with the instance's IAM role, whose only permission is `ssm:GetParameter` on that one parameter.
+- **No secret in the image or the environment.** The Groq key is an SSM Parameter Store SecureString. The app reads it at run time (`TH_SECRETS_BACKEND=ssm`, `agents/secrets_provider.py`) with the instance's IAM role, whose only permissions are reading that parameter and the hashed API keys, decrypting both, and writing to one CloudWatch log group.
 - **IMDSv2 only, hop limit 2**, so the container (one network hop behind the host) can get the role's credentials.
 - **Security group opens TCP 8000 only.** No SSH.
 - `deploy/launch-ec2.sh` launches the whole thing with the AWS CLI (started from a Console-to-Code export).
 
-If the LLM call for the hunt summary fails (no API key, Groq error or timeout, empty output), `/hunt` still returns `200` with every part that does not depend on the LLM, sets `hunt_summary` to `null`, and puts the reason in `summary_error`.
+If the LLM call for the hunt summary fails (no API key, Groq error or timeout, empty output), `/hunt` still returns `200` with every part that does not depend on the LLM, sets `hunt_summary` to `null`, and puts a fixed message in `summary_error`. The real reason goes to the server log only, because it can contain AWS account details.
+
+`/hunt` is limited to 5 calls a minute per key and 100 a day in total (`TH_HUNT_PER_MINUTE`, `TH_HUNT_PER_DAY`). Over the limit it returns `429` with `Retry-After`. See the [threat model](docs/threat-model.md) for why.
 
 ### API-key authentication
 
@@ -266,7 +268,7 @@ Scopes: `groups.resolve`, `techniques.get`, `hunt.run`, plus `*` for all. A vali
 | `TH_API_KEYS_PATH` set, file exists | auth **on** |
 | `TH_REQUIRE_AUTH=true` and file missing/unset | startup **fails** (prod guardrail against silent no-auth) |
 
-MCP tools (`mcp_server.py`) share the scope vocabulary (`mcp.lookup_technique`, `mcp.resolve_apt_group`, `mcp.search_kb`) but enforcement is off by default on the stdio transport; set `TH_MCP_REQUIRE_AUTH=true` and `TH_MCP_KEY=<raw-key>` to enforce when running MCP over HTTP.
+MCP tools (`mcp_server.py`) share the scope vocabulary (`mcp.lookup_technique`, `mcp.resolve_apt_group`, `mcp.search_kb`) but enforcement is off by default on the stdio transport; set `TH_MCP_REQUIRE_AUTH=true` and `TH_MCP_KEY=<raw-key>` to enforce it. The key belongs to the server process, not to each caller, so this does not make the server safe to expose over HTTP.
 
 ---
 

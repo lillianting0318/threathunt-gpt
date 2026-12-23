@@ -119,8 +119,8 @@ def configure_from_env() -> None:
     )
 
 
-def _audit(decision: str, *, request: Request, scope: str,
-           key_name: Optional[str]) -> None:
+def audit(decision: str, *, request: Request, scope: str,
+          key_name: Optional[str]) -> None:
     row = {
         "ts":         datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "key":        key_name,
@@ -152,7 +152,7 @@ def require_scope(scope: str) -> Callable:
             return {"name": None, "scopes": ["*"]}
 
         if not x_api_key:
-            _audit("deny_unauth", request=request, scope=scope, key_name=None)
+            audit("deny_unauth", request=request, scope=scope, key_name=None)
             raise HTTPException(
                 status_code=401,
                 detail="Missing X-API-Key header",
@@ -160,20 +160,20 @@ def require_scope(scope: str) -> Callable:
             )
         identity = _store.verify(x_api_key) if _store else None
         if identity is None:
-            _audit("deny_unauth", request=request, scope=scope, key_name=None)
+            audit("deny_unauth", request=request, scope=scope, key_name=None)
             raise HTTPException(
                 status_code=401,
                 detail="Invalid API key",
                 headers={"WWW-Authenticate": "ApiKey"},
             )
         if not _scopes_match(scope, identity["scopes"]):
-            _audit("deny_scope", request=request, scope=scope,
+            audit("deny_scope", request=request, scope=scope,
                    key_name=identity["name"])
             raise HTTPException(
                 status_code=403,
                 detail=f"Key lacks required scope: {scope}",
             )
-        _audit("allow", request=request, scope=scope, key_name=identity["name"])
+        audit("allow", request=request, scope=scope, key_name=identity["name"])
         return identity
 
     return _dep

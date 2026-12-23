@@ -17,7 +17,12 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 import service
-from auth import configure_from_env, require_scope
+from auth import audit, configure_from_env, require_scope
+from ratelimit import HuntLimiter
+
+# The real reason can name AWS roles, account IDs and parameter paths, so it
+# goes to the server log (agents/answer_agent.py) and never to the caller.
+SUMMARY_UNAVAILABLE = "The hunt summary is temporarily unavailable."
 
 
 # ─────────────────────────────────────────────────────────────
@@ -53,7 +58,8 @@ class HuntResponse(BaseModel):
     cti_summary: str
     ttp_count: int
     ttps: List[Technique]
-    # None when the LLM call failed; the reason is then in summary_error.
+    # None when the LLM call failed. summary_error is then a fixed message;
+    # the reason is only in the server log.
     # Everything else in the response does not depend on the LLM.
     hunt_summary: Optional[str]
     summary_error: Optional[str]
@@ -79,6 +85,7 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
     # Auth config is read from env on every create_app() so tests can toggle
     # it per-fixture via monkeypatch without needing to re-import the module.
     configure_from_env()
+    limiter = HuntLimiter.from_env()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -137,11 +144,17 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
     def hunt(
         body: HuntRequest,
         request: Request,
-        _identity: dict = Depends(require_scope("hunt.run")),
+        identity: dict = Depends(require_scope("hunt.run")),
     ) -> HuntResponse:
         query = body.group.strip()
         if not query:
             raise HTTPException(status_code=422, detail="group must not be blank")
+
+        wait = limiter.acquire(identity["name"])
+        if wait:
+            audit("deny_rate", request=request, scope="hunt.run", key_name=identity["name"])
+            raise HTTPException(status_code=429, detail="Hunt limit reached",
+                                headers={"Retry-After": str(wait)})
 
         result = service.hunt(request.app.state.rag, query)
         if result["status"] != "ok":
@@ -157,7 +170,7 @@ def create_app(engine_factory: Callable = _default_engine) -> FastAPI:
             ttp_count=result["ttp"]["ttp_count"],
             ttps=[Technique(**t) for t in result["ttp"]["ttps"]],
             hunt_summary=answer["hunt_summary"],
-            summary_error=answer["summary_error"],
+            summary_error=SUMMARY_UNAVAILABLE if answer["summary_error"] else None,
             yara_rule=answer["yara_rule"],
             kql_query=answer["kql_query"],
             spl_query=answer["spl_query"],

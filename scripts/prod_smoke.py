@@ -1,7 +1,7 @@
 """
 scripts/prod_smoke.py — prod smoke test.
 
-Six probes against the deployed API, no SSH required. Each probe sends a
+Seven probes against the deployed API, no SSH required. Each probe sends a
 unique X-Request-Id so the matching audit JSON line is easy to find in
 CloudWatch. Exit 0 if all probes pass, 1 otherwise.
 
@@ -142,7 +142,7 @@ def probe(
 
 
 # ---------------------------------------------------------------------------
-# The 6 probes
+# The 7 probes
 # ---------------------------------------------------------------------------
 
 def run(url_base: str, admin_key: str, readonly_key: str) -> int:
@@ -230,6 +230,23 @@ def run(url_base: str, admin_key: str, readonly_key: str) -> int:
         expect_status=200,
         extra_check=_hunt_summary_is_string,
     ))
+
+    # 7. Repeated hunts hit the rate limit. The group does not exist, so these
+    #    calls use up rate-limit slots but never reach Groq.
+    limited = None
+    for _ in range(20):
+        limited = probe(
+            "7. POST /hunt repeated (admin key) -> 429 + Retry-After",
+            url=f"{url_base}/hunt",
+            method="POST",
+            api_key=admin_key,
+            body={"group": "zzzz-no-such-group"},
+            expect_status=429,
+            extra_check=lambda _s, h, _t: None if "retry-after" in h else "missing Retry-After header",
+        )
+        if limited.passed:
+            break
+    results.append(limited)
 
     # Report -----------------------------------------------------------------
     print()

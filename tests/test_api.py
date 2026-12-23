@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 import agents.answer_agent as answer_agent
 from agents.answer_agent import LLMError
-from api import create_app
+from api import SUMMARY_UNAVAILABLE, create_app
 from auth import hash_key
 from rag_engine import ICS_TECHNIQUES
 
@@ -163,7 +163,7 @@ def test_hunt_still_returns_200_when_the_llm_fails(client, monkeypatch):
     assert r.status_code == 200
     body = r.json()
     assert body["hunt_summary"] is None
-    assert body["summary_error"] == "Groq API error: timed out"
+    assert body["summary_error"] == SUMMARY_UNAVAILABLE
     # The parts that do not depend on the LLM are all still there.
     assert body["ttp_count"] == 2
     assert body["yara_rule"]

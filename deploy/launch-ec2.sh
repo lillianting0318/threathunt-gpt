@@ -13,7 +13,9 @@
 #      see scripts/prod_smoke.py docstring for the one-time upload command)
 #   - IAM role + instance profile "threathunt-ec2-role" with the inline
 #     policy at deploy/iam-policy.json: ssm:GetParameter on both parameters
-#     above, plus kms:Decrypt on the KMS key that encrypts them
+#     above, kms:Decrypt on the KMS key that encrypts them, and the four
+#     logs:* actions needed to ship stderr to CloudWatch (log group
+#     /threathunt/api)
 #
 # Usage: ./deploy/launch-ec2.sh            (t3.small)
 #        INSTANCE_TYPE=t3.micro ./deploy/launch-ec2.sh

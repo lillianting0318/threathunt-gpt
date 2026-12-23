@@ -14,6 +14,7 @@ SSM_GROQ_PARAM=/threathunt-gpt/prod/groq-api-key
 SSM_APIKEYS_PARAM=/threathunt-gpt/prod/api-keys
 HOST_KEYS_PATH=/etc/threathunt/api_keys.json
 CONTAINER_KEYS_PATH=/run/secrets/api_keys.json
+LOG_GROUP=/threathunt/api
 
 dnf install -y docker
 systemctl enable --now docker
@@ -40,4 +41,15 @@ docker run -d --name threathunt --restart unless-stopped \
   -e TH_API_KEYS_PATH="$CONTAINER_KEYS_PATH" \
   -e TH_REQUIRE_AUTH=true \
   -e AWS_DEFAULT_REGION="$REGION" \
+  --log-driver=awslogs \
+  --log-opt awslogs-region="$REGION" \
+  --log-opt awslogs-group="$LOG_GROUP" \
+  --log-opt awslogs-create-group=true \
+  --log-opt awslogs-stream=threathunt \
   ghcr.io/lillianting0318/threathunt-gpt:latest
+
+# Default docker driver is json-file, which keeps stderr on the instance's
+# disk and never leaves. awslogs ships every stderr line (including auth.py
+# audit JSON) to CloudWatch Logs group $LOG_GROUP, stream "threathunt".
+# awslogs-create-group=true lets the first boot create the group; the IAM
+# role has logs:CreateLogGroup scoped to this exact ARN.

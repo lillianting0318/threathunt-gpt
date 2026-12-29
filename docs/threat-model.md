@@ -1,6 +1,6 @@
 # Threat model: ThreatHunt-GPT API
 
-Status: draft, 2026-12-23. Covers the REST API and its AWS deployment. The Streamlit UI runs locally and is out of scope.
+Status: fixes for threats 2, 4 and 5 are deployed. Smoke test passed 7/7 on 2026-12-29. Covers the REST API and its AWS deployment. The Streamlit UI runs locally and is out of scope.
 
 ## What is being protected
 
@@ -65,7 +65,7 @@ Found by going through each arrow with STRIDE: spoofing, tampering, repudiation,
 
 **1. Plain HTTP.** `deploy/launch-ec2.sh` opens port 8000 to the internet and nothing terminates TLS, so `X-API-Key` is sent in clear text. Authentication does not help if the key can be copied. Fix: put HTTPS in front. Until then, stop the instance when it is not in use.
 
-**2. Unlimited hunts.** Before the fix, 200 calls in a row with one key all returned 200 and all reached the LLM. Now each key gets 5 a minute and all keys together get 100 a day (`ratelimit.py`). The daily cap matters because the per-key limit alone does not bound total use. The counters are in memory, which is only correct while there is one worker on one instance.
+**2. Unlimited hunts.** Before the fix, 200 calls in a row with one key all returned 200 and all reached the LLM. Now each key gets 5 a minute and all keys together get 100 a day (`ratelimit.py`). The daily cap matters because the per-key limit alone does not bound total use. The counters are in memory, which is only correct while there is one worker on one instance. Remaining gap: the cap does not cover other projects that use the same Groq account, so they can still use up the quota.
 
 **3. Slow revocation.** The instance downloads the key file once, at first boot, and the app reads it once, at startup. There is no SSH or Session Manager access. To revoke a key today: update the SSM parameter, launch a new instance, terminate the old one. Fix: reload the keys from SSM every few minutes.
 
